@@ -194,7 +194,7 @@ Every theme is checked for WCAG AA text contrast in `tests/unit/themes.test.ts`.
 
 ## Self-hosting
 
-There is no public instance: run your own, with your own GitHub API quota.
+Try the [hosted demo](https://fluxstats-beta.vercel.app/) for GitHub cards and badges. Run your own instance to use your own GitHub API quota or enable Spotify.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FzSnowww%2FFluxStats&env=GITHUB_TOKEN&envDescription=GitHub%20token%20with%20read-only%20access%20to%20public%20data)
 
@@ -209,6 +209,38 @@ There is no public instance: run your own, with your own GitHub API quota.
 To run it on your own server instead, set `GITHUB_TOKEN` (and optionally `PORT`) in `.env`, then
 `bun install && bun run start`. The cache is in memory, so put a CDN or caching proxy in front
 if you expect traffic.
+
+### Spotify cards
+
+Spotify cards are disabled by default, including on the hosted demo. Each self-hosted
+instance reads from one Spotify account and serves the resulting SVGs publicly when enabled.
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+   and add `http://127.0.0.1:8888/callback` as a redirect URI.
+2. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in your local `.env`, then run
+   `bun run spotify:auth`. Open the URL it prints to authorize your Spotify account.
+   The script saves `SPOTIFY_REFRESH_TOKEN` and `SPOTIFY_AUTHORIZED_AT` in `.env`.
+3. Set `SPOTIFY_ENABLED=true` and the Spotify credentials on your own server. To enable
+   playlist cards, set `SPOTIFY_PLAYLIST_IDS` to a comma-separated list of playlist IDs or
+   URLs you want to make visible in public SVGs. An empty list keeps all playlists disabled.
+   Run the authorization script again if Spotify revokes or expires the refresh token.
+
+| Card       | Endpoint                  | Options                                                  |
+| ---------- | ------------------------- | -------------------------------------------------------- |
+| Top tracks | `/api/spotify/top-tracks` | `range=short\|medium\|long`, `count=1–10`                |
+| Playlist   | `/api/spotify/playlist`   | `id=PLAYLIST_ID`, `order=recent\|playlist`, `count=1–10` |
+
+Choose `style=editorial` or `style=mixtape` for 300 px cover art, or `style=compact`
+for 64 px thumbnails. If Spotify has no image at the requested size, FluxStats uses
+the closest available size at or above it, or the largest available size below it.
+The default style is `classic`. Theme and color overrides also work on Spotify cards.
+
+```md
+[![My top tracks](https://your-host/api/spotify/top-tracks?style=editorial&range=short)](https://open.spotify.com/track/TRACK_ID)
+```
+
+Replace the link target with the relevant Spotify track or playlist. Keep your credentials
+in server environment variables and share only the card URL.
 
 ## Development
 
