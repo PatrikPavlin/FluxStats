@@ -160,6 +160,35 @@ const config = {
   themeSwatches,
 };
 
+const STUDIO_EXAMPLES = [
+  {
+    title: 'Currently building',
+    description: 'Repositories ranked by recent commits',
+    params: { card: 'building', username: 'zSnowww', theme: 'ryoku', repos_count: '3' },
+  },
+  {
+    title: 'Contribution activity',
+    description: 'Weekly activity and your streak',
+    params: { card: 'activity', username: 'octocat', theme: 'tokyo-night' },
+  },
+  {
+    title: 'Release badge',
+    description: 'Latest release from a GitHub repository',
+    params: {
+      mode: 'badges',
+      source: 'github',
+      metric: 'release',
+      owner: 'zSnowww',
+      repo: 'FluxStats',
+      style: 'editorial',
+      theme: 'xml-studio',
+    },
+  },
+] as const;
+
+const exampleHref = (params: Readonly<Record<string, string>>) =>
+  `/?${new URLSearchParams(Object.entries(params))}#controls`;
+
 const BADGE_STYLES = ['classic', 'outline', 'terminal', 'soft', 'minimal', 'editorial'] as const;
 
 const Swatch = ({ name }: { name: ThemeName }) => {
@@ -193,13 +222,13 @@ export const GeneratorPage = () => {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
-        <link rel="stylesheet" href="/assets/generator.css?v=badge-studio" />
+        <link rel="stylesheet" href="/assets/generator.css?v=studio-examples" />
         <script
           type="application/json"
           id="config"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(config) }}
         />
-        <script type="module" src="/assets/generator.js?v=badge-studio" />
+        <script type="module" src="/assets/generator.js?v=studio-examples" />
       </head>
       <body>
         <a class="skip-link" href="#main-stage">
@@ -236,6 +265,23 @@ export const GeneratorPage = () => {
             </button>
           </div>
         </header>
+
+        <section class="studio-examples" aria-labelledby="studio-examples-title">
+          <div class="studio-examples-heading">
+            <h2 id="studio-examples-title">Try an example</h2>
+          </div>
+          <div class="studio-example-links">
+            {STUDIO_EXAMPLES.map(({ title, description, params }) => (
+              <a class="studio-example" href={exampleHref(params)}>
+                <span class="studio-example-title">{title}</span>
+                <span class="studio-example-description">{description}</span>
+                <span class="studio-example-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
 
         <div class="app-shell">
           <aside class="rail" aria-label="Generator controls">
@@ -558,13 +604,25 @@ export const GeneratorPage = () => {
                 <p class="status" id="status" role="status" />
               </div>
 
+              <div class="embed-actions">
+                <button
+                  type="button"
+                  class="copy copy-primary"
+                  data-copy="markdown"
+                  id="copy-markdown"
+                  disabled
+                >
+                  Copy Markdown
+                </button>
+                <button type="button" class="copy" data-copy="html" id="copy-html" disabled>
+                  Copy HTML
+                </button>
+              </div>
+
               <div class="embed-grid">
                 <div class="snippet">
                   <div class="snippet-head">
                     <span>Markdown</span>
-                    <button type="button" class="copy" data-copy="markdown">
-                      Copy
-                    </button>
                   </div>
                   <pre>
                     <code id="markdown" />
@@ -573,9 +631,6 @@ export const GeneratorPage = () => {
                 <div class="snippet">
                   <div class="snippet-head">
                     <span>HTML</span>
-                    <button type="button" class="copy" data-copy="html">
-                      Copy
-                    </button>
                   </div>
                   <pre>
                     <code id="html" />

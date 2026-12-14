@@ -426,7 +426,7 @@ function update() {
       page.set('metric', s.metric);
     }
   } else if (card.id !== config.cards[0].id) page.set('card', card.id);
-  history.replaceState(null, '', `${location.pathname}?${page}`);
+  history.replaceState(null, '', `${location.pathname}?${page}${location.hash}`);
 
   const summaryEl = $('active-summary');
   if (summaryEl) {
@@ -439,6 +439,8 @@ function update() {
   updatePresetGallery(s);
 
   const endpointEl = $('stage-endpoint');
+  const copyMarkdown = $('copy-markdown');
+  const copyHtml = $('copy-html');
   const invalidRepo =
     githubBadge &&
     (!USERNAME.test(s.owner) || !REPOSITORY.test(s.repo) || s.repo === '.' || s.repo === '..');
@@ -467,6 +469,8 @@ function update() {
               : 'Enter a GitHub username.',
     );
     $('preview-img').removeAttribute('src');
+    copyMarkdown.disabled = true;
+    copyHtml.disabled = true;
     $('markdown').textContent = '';
     $('html').textContent = '';
     if (endpointEl) endpointEl.textContent = '';
@@ -474,6 +478,8 @@ function update() {
     return;
   }
 
+  copyMarkdown.disabled = false;
+  copyHtml.disabled = false;
   const path = cardPath(s);
   if (endpointEl) endpointEl.textContent = path;
   const url = `${location.origin}${path}`;
@@ -900,7 +906,6 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     copyWithFeedback(text, button, {
       successText: 'Copied',
       resetMs: 1500,
-      getRestoreText: () => 'Copy',
       onError: () => {
         button.textContent = 'Press Ctrl+C';
         getSelection().selectAllChildren(target);
