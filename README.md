@@ -30,6 +30,10 @@ All cards accept the common parameters below, plus their own.
 Top repos never lists the profile README repo (`user/user`). The streak card covers the
 user's whole history: it asks GitHub for every contribution year in a single aliased query.
 
+The activity curve uses calendar-week totals for completed weeks and a trailing seven-day total
+for the week in progress. This keeps the chart from dropping just because a new week started.
+The curve passes through the measured values without overshooting peaks or troughs.
+
 Calendar, activity, streak and profile contributions also read the public profile calendar,
 including anonymous private activity when the user enables GitHub's **Private contributions**.
 Public calendar requests use no token and are cached for one hour per profile/range per running
@@ -64,17 +68,114 @@ All take `theme` and the color overrides.
 | Piece    | Endpoint              | Parameters                                                                                                                                                          |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Terminal | `/api/decor/terminal` | `lines` (`;`-separated, up to 8), `prompt` (`~ $`), `title`, `width` (320-1000). Types and erases each line in a loop (SMIL, which GitHub animates inside `<img>`). |
-| Badge    | `/api/decor/badge`    | `label`, `value`, `icon` (`globe`, `telegram`, `instagram`, `mail`, `github`, `link`, `clock`, …). Wrap it in a link: SVG inside `<img>` can't be clicked.          |
+| Badge    | `/api/decor/badge`    | Existing badge URL, preserved for old READMEs. Accepts the new options below when supplied. Wrap it in a link: SVG inside `<img>` can't be clicked.                 |
 | Divider  | `/api/decor/divider`  | `label` (a word or a kanji), `width` (200-1200). Transparent background.                                                                                            |
 
 Text in decoration uses a monospace font: SVG can't measure text, so widths are computed per
 character (CJK and emoji count as double width).
+
+### Flux Badges
+
+`/api/badges/static` creates a custom badge without GitHub data. For example:
+
+```md
+![Build](https://your-host/api/badges/static?label=BUILD&value=Passing&theme=xml-studio&style=outline&icon=dot&radius=6&height=30)
+```
+
+| Parameter                                  | Values / limit                                                         | Default                 |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------------------- |
+| `label`, `value`                           | Text up to 30 / 40 characters; `label` required                        | —                       |
+| `style`                                    | `classic`, `outline`, `terminal`, `soft`, `minimal`, `editorial`       | `classic`               |
+| `icon`                                     | Built-in icon name, including `dot`, `check`, `code`, `star`, `github` | none                    |
+| `radius`, `height`, `padding`              | 0–32 (at most half the height), 20–64, 4–32                            | `6`, `30`, `11`         |
+| `font_size`, `font_weight`                 | 9–24; 400, 500, 600, 700                                               | `12`, `600`             |
+| `separator`, `uppercase`, `transparent`    | `true` or `false`                                                      | `true`, `true`, `false` |
+| `icon_color`, `label_color`, `value_color` | Hex color, with or without `#`                                         | theme colors            |
+
+The six styles change layout and geometry, not only colors. SVG text uses a monospace fallback
+so the server can calculate its width. On opaque badges, text colors with less than 4.5:1
+contrast are replaced by a readable theme color. A transparent badge cannot know the README
+background, so explicit text colors are preserved. The original `/api/decor/badge` appearance
+remains unchanged unless a new badge option is passed; an explicit `style=classic` selects the
+new two-part composition.
+
+Editorial keeps its mint accent slash and ignores `icon`. Badge Studio disables the icon
+selector while Editorial is selected. The icon catalogue consists of local line icons only;
+unrecognized icon names and arbitrary SVG are rejected.
+
+In Badge Studio, select **GitHub repo** as the badge data source to configure a public
+repository badge. Choose a metric, enter the owner and repository, and copy the generated
+Markdown. CI also needs a workflow filename; commits can use a 1–90 day window. The main
+preview loads live data. Style and theme galleries use illustrative values so browsing
+variants does not make repeated GitHub API requests.
+
+Badge Studio also includes ready-made strips under **Preset**. The same presets are
+available directly as `/api/badges/preset/social`, `/api/badges/preset/stack`,
+`/api/badges/preset/project`, and `/api/badges/preset/status`. Use `items=...` to keep
+specific badges from a preset, for example `?items=Telegram,GitHub`.
+
+### GitHub repository badges
+
+The first dynamic badges use public GitHub data. Replace `your-host`, `OWNER`, and `REPO`:
+
+```md
+![Stars](https://your-host/api/badges/github/stars?owner=OWNER&repo=REPO&theme=xml-studio-light&style=editorial)
+![Release](https://your-host/api/badges/github/release?owner=OWNER&repo=REPO&theme=xml-studio)
+```
+
+Available metric paths are `stars`, `forks`, `release`, `license`, and `issues`.
+`issues` counts open issues without pull requests via GitHub Search. Public repositories
+work without a token; setting `GITHUB_TOKEN` on the server raises the GitHub API limit.
+Counters refresh every 10 minutes, release and license every hour, and error images after
+one minute. A repository with no published release displays `none` with a one-minute CDN TTL.
+
+CI and activity badges use the same endpoint family:
+
+```md
+![CI](https://your-host/api/badges/github/ci?owner=OWNER&repo=REPO&workflow=ci.yml&theme=xml-studio)
+![Commits](https://your-host/api/badges/github/commits?owner=OWNER&repo=REPO&days=30&theme=xml-studio-light)
+```
+
+`ci` reads the latest run of the specified workflow on the repository's default branch;
+it shows `passing`, `failing`, `pending`, or `unknown`, with a two-minute refresh for known
+states. `commits` counts commits in 1–90 UTC calendar days, including today. It refreshes
+every 15 minutes; if more than 1000 commits match, it displays `1000+` instead of an exact total.
+
+An npm downloads badge uses `package` and `period=last-week|last-month`, including scoped
+packages such as `@scope/pkg` (URL-encode the package name):
+
+```md
+![npm downloads](https://your-host/api/badges/npm/downloads?package=%40scope%2Fpkg&period=last-week&theme=xml-studio-light)
+```
+
+Successful npm counts refresh hourly; an unavailable package or service shows an error SVG
+with a one-minute cache lifetime.
+
+### Flux Microcards
+
+Compact SVG charts are available at `/api/microcards/static`. Static examples use only the
+numbers in the URL; they do not claim to measure a live service:
+
+```md
+![Coverage](https://your-host/api/microcards/static?label=COVERAGE&value=87.5%25&kind=progress&percent=87.5&theme=xml-studio-light)
+![Activity](https://your-host/api/microcards/static?label=ACTIVITY&value=%2B24&kind=bar&points=10,40,0,80,60,100&theme=xml-studio)
+```
+
+`kind` is `bar`, `sparkline`, or `progress`. Bars and sparklines require 2–30 comma-separated
+`points` in the range 0–100. Progress requires `percent` in the same range. Static Microcards
+are cached for a day.
+
+For live GitHub commit activity, use `/api/microcards/github/commits?owner=OWNER&repo=REPO&days=30`.
+It reuses the commit series behind the badge, fills zero-commit UTC days, and refreshes every
+15 minutes. An empty repository displays `no data`; above the 1000-commit counting limit,
+the card shows `1000+` alongside the chart from the first 1000 commits.
 
 ### Themes
 
 | Group         | Themes                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | FluxStats     | `graphite` (default), `midnight`, `forest`, `ember`                                                                                  |
+| Studios       | `xml-studio` (dark), `xml-studio-light` (white background, dark text); both use the mint accent                                      |
 | Ryoku schemes | `nord`, `tokyo-night`, `catppuccin-mocha`, `rose-pine`, `gruvbox`, `dracula`, `everforest`, `kanagawa`, `one-dark`, `solarized-dark` |
 | Omarchy       | `ryoku`, `aether`, `aether-sakura`                                                                                                   |
 | GitHub        | `github-dark`, `github-light`, `paper`                                                                                               |

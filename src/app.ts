@@ -2,6 +2,9 @@ import { Hono } from 'hono';
 import { logger } from 'hono/logger';
 import { github } from '@/routes/github';
 import { decor } from '@/routes/decor';
+import { badges } from '@/routes/badges';
+import { microcards } from '@/routes/microcards';
+import { presets } from '@/routes/presets';
 import { renderGeneratorPage } from '@/pages/generator';
 import { renderErrorCard } from '@/cards/error';
 import { DEFAULT_THEME, themes, type ThemeName } from '@/themes';
@@ -31,5 +34,8 @@ app.get('/', (c) => c.html(renderGeneratorPage()));
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/api/github', github);
 app.route('/api/decor', decor);
+app.route('/api/badges', badges);
+app.route('/api/microcards', microcards);
+app.route('/api/badges/preset', presets);
 
 export default app;
