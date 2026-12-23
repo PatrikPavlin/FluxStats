@@ -36,7 +36,8 @@ export function renderCalendarCard(cal: ContributionCalendar, o: ContributionsCa
   const gutter = 30;
   const gridX = PADDING + gutter;
   const gridY = HEADER_BOTTOM + 34;
-  const width = gridX + cal.weeks.length * step - (step - cell) + PADDING;
+  // Short or empty ranges must still leave room for the heading and footer legend.
+  const width = Math.max(450, gridX + cal.weeks.length * step - (step - cell) + PADDING);
   const t = o.theme;
 
   const months = monthTicks(cal.weeks.map((w) => w[0]?.date ?? ''))
@@ -69,17 +70,20 @@ export function renderCalendarCard(cal: ContributionCalendar, o: ContributionsCa
     })
     .join('\n');
 
-  const footerY = gridY + 7 * step + 18;
+  const earliestFooterY = gridY + 7 * step + 18;
+  const busiest = busiestDay(cal);
+  const busiestOnOwnRow = width < 540 && !!busiest;
+  const footerY = earliestFooterY + (busiestOnOwnRow ? 18 : 0);
   const legendCells = ([0, 1, 2, 3, 4] as const)
     .map(
       (level, i) =>
         `<rect x="${width - PADDING - 30 - (5 - i) * step}" y="${footerY - cell + 1}" width="${cell}" height="${cell}" rx="2" ${cellPaint(level, t)}/>`,
     )
     .join('');
-  const busiest = busiestDay(cal);
+  const busiestY = footerY - (busiestOnOwnRow ? 18 : 0);
 
   const footer = `
-  ${busiest ? `<text class="small" x="${gridX}" y="${footerY}">Busiest day: <tspan class="strong">${shortDate(busiest.date)}</tspan> · ${plural(busiest.count, 'contribution')}</text>` : ''}
+  ${busiest ? `<text class="small" x="${gridX}" y="${busiestY}">Busiest day: <tspan class="strong">${shortDate(busiest.date)}</tspan> · ${plural(busiest.count, 'contribution')}</text>` : ''}
   <text class="small" x="${width - PADDING - 34 - 5 * step}" y="${footerY}" text-anchor="end">Less</text>
   ${legendCells}
   <text class="small" x="${width - PADDING}" y="${footerY}" text-anchor="end">More</text>`;
