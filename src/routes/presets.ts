@@ -18,18 +18,23 @@ export const presets = new Hono();
 const MAX_ITEMS_LENGTH = 1024;
 const MAX_ITEMS = 32;
 
-const query = z.object({
-  ...BadgeQuerySchema.shape,
-  label: z.string().optional(),
-  value: z
-    .string()
-    .trim()
-    .max(40)
-    .transform((v) => v.replace(/[\u0000-\u001f]/g, '').trim())
-    .optional(),
-  icon: z.string().optional(),
-  items: z.string().max(MAX_ITEMS_LENGTH).optional(),
-});
+const query = z
+  .object({
+    ...BadgeQuerySchema.shape,
+    label: z.string().optional(),
+    value: z
+      .string()
+      .trim()
+      .max(40)
+      .transform((v) => v.replace(/[\u0000-\u001f]/g, '').trim())
+      .optional(),
+    icon: z.string().optional(),
+    items: z.string().max(MAX_ITEMS_LENGTH).optional(),
+  })
+  .refine((q) => q.radius <= q.height / 2, {
+    path: ['radius'],
+    message: 'Radius must be at most half the height',
+  });
 
 const svg = (body: string, ttl: number) =>
   new Response(body, {
