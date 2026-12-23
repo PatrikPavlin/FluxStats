@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { BadgeQuerySchema } from '@/domain/StatsSchema';
@@ -10,7 +11,7 @@ import {
 import { renderBadge } from '@/cards/badge';
 import { renderBadgeStrip, type BadgeStripItem } from '@/cards/badge-strip';
 import { renderErrorCard } from '@/cards/error';
-import { DEFAULT_THEME, resolveTheme, themes, type ThemeName } from '@/themes';
+import { resolveTheme } from '@/themes';
 
 export const presets = new Hono();
 
@@ -43,7 +44,7 @@ const svg = (body: string, ttl: number) =>
 
 function renderPreset(c: any, presetName: string, item?: string) {
   const input = c.req.query();
-  const fallback = themes[input.theme as ThemeName] ?? themes[DEFAULT_THEME];
+  const fallback = errorCardTheme(input.theme);
   const parsed = query.safeParse(input);
   if (!parsed.success)
     return svg(

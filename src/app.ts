@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
 import { github } from '@/routes/github';
@@ -8,7 +9,6 @@ import { presets } from '@/routes/presets';
 import { spotify } from '@/routes/spotify';
 import { renderGeneratorPage } from '@/pages/generator';
 import { renderErrorCard } from '@/cards/error';
-import { DEFAULT_THEME, themes, type ThemeName } from '@/themes';
 
 /**
  * Runtime-agnostic app. On Vercel this is the entry point (default export)
@@ -24,7 +24,7 @@ app.use(logger());
 app.onError((err, c) => {
   console.error(err);
   if (!c.req.path.startsWith('/api/')) return c.text('Internal Server Error', 500);
-  const theme = themes[c.req.query('theme') as ThemeName] ?? themes[DEFAULT_THEME];
+  const theme = errorCardTheme(c.req.query('theme'));
   return c.body(renderErrorCard('Something went wrong, try again later', theme), 200, {
     'Content-Type': 'image/svg+xml; charset=utf-8',
     'Cache-Control': 'public, max-age=60',
