@@ -1,6 +1,7 @@
 import { badgeSnippets, markdownAlt, presetCopyLink } from './badge-snippets.js';
 import { applySharedValue } from './shared-fields.js';
 import { inertBackground } from './modal-background.js';
+import { currentSnippet } from './copy-snippet.js';
 
 // Generador: arma la URL de la card a partir del formulario, actualiza la
 // vista previa, los snippets y la galería, y guarda el estado en la URL.
@@ -904,7 +905,8 @@ for (const tile of document.querySelectorAll('[data-badge-style]')) {
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', () => {
     const target = $(button.dataset.copy);
-    const text = target?.textContent;
+    clearTimeout(timer);
+    const text = currentSnippet(update, target);
     if (!text) return;
     copyWithFeedback(text, button, {
       successText: 'Copied',
