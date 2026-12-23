@@ -1,5 +1,6 @@
 import { badgeSnippets, markdownAlt } from './badge-snippets.js';
 import { applySharedValue } from './shared-fields.js';
+import { inertBackground } from './modal-background.js';
 
 // Generador: arma la URL de la card a partir del formulario, actualiza la
 // vista previa, los snippets y la galería, y guarda el estado en la URL.
@@ -234,6 +235,7 @@ const themeDrawerTriggers = [
 ];
 let lastDrawerTrigger = null;
 let previousBodyOverflow = '';
+let restoreBackground = () => {};
 
 const isThemeDrawerOpen = () => Boolean(themeDrawer && !themeDrawer.hidden);
 
@@ -267,6 +269,7 @@ function openThemeDrawer(trigger) {
           ? document.activeElement
           : null;
     previousBodyOverflow = document.body.style.overflow;
+    restoreBackground = inertBackground(themeDrawer, themeDrawerBackdrop);
   }
   themeDrawer.hidden = false;
   if (themeDrawerBackdrop) themeDrawerBackdrop.hidden = false;
@@ -283,6 +286,7 @@ function closeThemeDrawer() {
   if (themeDrawerBackdrop) themeDrawerBackdrop.hidden = true;
   setDrawerTriggersExpanded(false);
   document.body.style.overflow = previousBodyOverflow;
+  restoreBackground();
   const restoreTarget =
     lastDrawerTrigger && lastDrawerTrigger.isConnected ? lastDrawerTrigger : $('theme-drawer-open');
   lastDrawerTrigger = null;
