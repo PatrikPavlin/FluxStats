@@ -20,7 +20,12 @@ export const MicrocardQuerySchema = CardOptionsSchema.extend({
   kind: z.enum(['bar', 'sparkline', 'progress']).default('bar'),
   points: points.optional(),
   percent: percentage.optional(),
-}).refine((q) => (q.kind === 'progress' ? q.percent !== undefined : q.points !== undefined), {
-  path: ['points'],
-  message: 'Provide points or percent for this chart',
-});
+})
+  .refine((q) => q.kind !== 'progress' || q.percent !== undefined, {
+    path: ['percent'],
+    message: 'Provide percent for this chart',
+  })
+  .refine((q) => q.kind === 'progress' || q.points !== undefined, {
+    path: ['points'],
+    message: 'Provide points for this chart',
+  });
