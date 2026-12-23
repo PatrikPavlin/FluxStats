@@ -3,8 +3,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { BadgeQuerySchema } from '@/domain/StatsSchema';
 import {
-  BADGE_PRESET_CATEGORIES,
   BADGE_PRESET_NAMES,
+  findPresetCategory,
   findPresetItem,
   type PresetCatalogItem,
 } from '@/domain/BadgePresetCatalog';
@@ -15,9 +15,6 @@ import { resolveTheme } from '@/themes';
 
 export const presets = new Hono();
 
-const categoriesById = new Map(
-  BADGE_PRESET_CATEGORIES.map((category) => [category.id, category.items]),
-);
 const MAX_ITEMS_LENGTH = 1024;
 const MAX_ITEMS = 32;
 
@@ -54,7 +51,7 @@ function renderPreset(c: any, presetName: string, item?: string) {
       ),
       60,
     );
-  const defaults = categoriesById.get(presetName);
+  const defaults = findPresetCategory(presetName)?.items;
   if (!defaults) return svg(renderErrorCard(`Unknown badge preset: ${presetName}`, fallback), 60);
   if (item) {
     const selected = findPresetItem(presetName, item);
