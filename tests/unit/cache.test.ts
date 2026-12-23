@@ -28,3 +28,23 @@ describe('cached', () => {
     expect(ok.isSuccess && ok.value).toBe(7);
   });
 });
+
+describe('TtlCache', () => {
+  it('does not evict an unrelated key when refreshing at capacity', () => {
+    const cache = new TtlCache<number>(1000, 2);
+    cache.set('old', 1);
+    cache.set('new', 2);
+    cache.set('new', 3);
+    expect(cache.get('old')).toBe(1);
+    expect(cache.get('new')).toBe(3);
+    cache.set('another', 4);
+    expect(cache.get('old')).toBeUndefined();
+    expect(cache.get('new')).toBe(3);
+  });
+
+  it('expires exactly at the TTL boundary', () => {
+    const cache = new TtlCache<number>(0);
+    cache.set('instant', 1);
+    expect(cache.get('instant')).toBeUndefined();
+  });
+});
