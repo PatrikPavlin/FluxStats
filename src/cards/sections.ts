@@ -151,10 +151,27 @@ export function segmentedBar(o: {
   const h = o.height ?? 8;
   const gap = 2;
   const usable = o.width - gap * (o.languages.length - 1);
+  // Reserve a minimum visible width for tiny shares, then proportionally
+  // redistribute the remaining pixels so the final segment is never clipped.
+  const totalShare = o.languages.reduce((sum, lang) => sum + lang.share, 0);
+  let remainingWidth = usable;
+  let remainingShare = totalShare;
+  const minimal = new Set<number>();
+  for (const [i, lang] of o.languages.entries()) {
+    if (totalShare <= 0 || (usable * lang.share) / totalShare < 1) {
+      minimal.add(i);
+      remainingWidth -= 1;
+      remainingShare -= lang.share;
+    }
+  }
   let x = o.x;
   const segments = o.languages
     .map((lang, i) => {
-      const w = Math.max(1, usable * lang.share);
+      const w = minimal.has(i)
+        ? 1
+        : remainingShare > 0
+          ? (remainingWidth * lang.share) / remainingShare
+          : 0;
       const rect = `<rect x="${x.toFixed(1)}" y="${o.y}" width="${w.toFixed(1)}" height="${h}" ${paint(languageSwatch(lang, i, o.theme, o.palette, true))}/>`;
       x += w + gap;
       return rect;
