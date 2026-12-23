@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono } from 'hono';
 import type { z } from 'zod';
 import { serveBadge } from '@/routes/decor';
@@ -12,7 +13,7 @@ import {
 import type { BadgeMetric, GitHubBadgeKind } from '@/domain/BadgeMetric';
 import { failure, success, type Result } from '@/domain/Result';
 import type { AppError } from '@/domain/AppError';
-import { DEFAULT_THEME, resolveTheme, themes, type ThemeName } from '@/themes';
+import { resolveTheme } from '@/themes';
 import { loadNpmDownloads, validNpmPackage, type NpmPeriod } from '@/npm/downloads';
 
 export const badges = new Hono();
@@ -71,7 +72,7 @@ function renderMetric(
 badges.get('/github/:kind', async (c) => {
   const kind = c.req.param('kind') as DynamicKind;
   const input = c.req.query();
-  const fallbackTheme = themes[input.theme as ThemeName] ?? themes[DEFAULT_THEME];
+  const fallbackTheme = errorCardTheme(input.theme);
   const error = (message: string) => svg(renderErrorCard(message, fallbackTheme), 60);
   if (!kinds.has(kind)) return error('Unknown GitHub badge');
   const owner = input.owner ?? '';
@@ -115,7 +116,7 @@ badges.get('/github/:kind', async (c) => {
 
 badges.get('/npm/downloads', async (c) => {
   const input = c.req.query();
-  const theme = themes[input.theme as ThemeName] ?? themes[DEFAULT_THEME];
+  const theme = errorCardTheme(input.theme);
   const error = (message: string) => svg(renderErrorCard(message, theme), 60);
   const packageName = input.package ?? '';
   if (!validNpmPackage(packageName)) return error('Invalid npm package');

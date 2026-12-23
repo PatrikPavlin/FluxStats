@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono, type Context } from 'hono';
 import type { z } from 'zod';
 import type { AppError } from '@/domain/AppError';
@@ -11,7 +12,7 @@ import {
 import { fetchPlaylist, fetchTopTracks } from '@/spotify/client';
 import { renderPlaylistCard, renderTopTracksCard } from '@/cards/spotify';
 import { renderErrorCard } from '@/cards/error';
-import { DEFAULT_THEME, resolveTheme, themes, type Theme, type ThemeName } from '@/themes';
+import { resolveTheme, type Theme } from '@/themes';
 
 const CACHE_OK = 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400';
 const CACHE_ERROR = 'public, max-age=60';
@@ -32,10 +33,7 @@ const svg = (body: string, cacheControl: string) =>
   });
 
 const errorSvg = (message: string, themeName?: string) =>
-  svg(
-    renderErrorCard(message, themes[themeName as ThemeName] ?? themes[DEFAULT_THEME]),
-    CACHE_ERROR,
-  );
+  svg(renderErrorCard(message, errorCardTheme(themeName)), CACHE_ERROR);
 
 const coverSize = (style: SpotifyCardStyle) =>
   style === 'classic' ? undefined : style === 'compact' ? 64 : 300;

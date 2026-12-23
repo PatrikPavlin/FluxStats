@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono, type Context } from 'hono';
 import type { z } from 'zod';
 import type { AppError } from '@/domain/AppError';
@@ -26,7 +27,7 @@ import { renderActivityCard, renderCalendarCard } from '@/cards/contributions';
 import { renderReposCard } from '@/cards/repos';
 import { renderStreakCard } from '@/cards/streak';
 import { renderProfileCard } from '@/cards/profile';
-import { DEFAULT_THEME, resolveTheme, themes, type Theme, type ThemeName } from '@/themes';
+import { resolveTheme, type Theme } from '@/themes';
 
 const CACHE_OK = 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400';
 const CACHE_ERROR = 'public, max-age=60';
@@ -41,7 +42,7 @@ const svgResponse = (svg: string, cacheControl: string) =>
   });
 
 const errorSvg = (message: string, themeName?: string) => {
-  const theme = themes[themeName as ThemeName] ?? themes[DEFAULT_THEME];
+  const theme = errorCardTheme(themeName);
   return svgResponse(renderErrorCard(message, theme), CACHE_ERROR);
 };
 
