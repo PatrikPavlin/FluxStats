@@ -189,7 +189,7 @@ export function languageLegend(o: {
       return `<g class="row" ${delay((o.delayStart ?? 200) + i * 50)}>
       <circle cx="${lx + 4}" cy="${ly - 4.5}" r="4" ${paint(languageSwatch(lang, i, o.theme, o.palette, true))}/>
       <text class="label" x="${lx + 16}" y="${ly}">${esc(lang.name)}</text>
-      <text class="value" x="${lx + colWidth}" y="${ly}" text-anchor="end">${formatPercent(lang.share)}</text>
+      <text class="value" x="${lx + colWidth}" y="${ly}" text-anchor="end">${esc(formatPercent(lang.share))}</text>
     </g>`;
     })
     .join('\n');
