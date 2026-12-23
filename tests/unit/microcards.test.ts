@@ -35,6 +35,31 @@ describe('Flux Microcards', () => {
     expect(valid.headers.get('Cache-Control')).toContain('max-age=86400');
   });
 
+  it('names the input that is missing for the chosen chart', async () => {
+    const cases = [
+      ['kind=progress', 'percent: Provide percent for this chart'],
+      ['kind=progress&points=10,40', 'percent: Provide percent for this chart'],
+      ['kind=bar', 'points: Provide points for this chart'],
+      ['kind=sparkline', 'points: Provide points for this chart'],
+      ['kind=sparkline&percent=50', 'points: Provide points for this chart'],
+      ['', 'points: Provide points for this chart'],
+    ] as const;
+    for (const [query, message] of cases) {
+      const response = await app.request(`/api/microcards/static?label=Build&${query}`);
+      const output = await response.text();
+      expect(output).toContain('Could not render card');
+      expect(output).toContain(message);
+      expect(response.headers.get('Cache-Control')).toContain('max-age=60');
+    }
+  });
+
+  it('accepts zero percent and draws bars when no kind is given', async () => {
+    const zero = await app.request('/api/microcards/static?label=Build&kind=progress&percent=0');
+    expect(await zero.text()).toContain('data-percent="0"');
+    const bars = await app.request('/api/microcards/static?label=Build&points=10,40');
+    expect(await bars.text()).toContain('data-kind="bar"');
+  });
+
   it('renders a GitHub commit activity series from the shared adapter with a 15-minute TTL', async () => {
     const clock = spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T12:00:00Z'));
     spies.push(clock);
