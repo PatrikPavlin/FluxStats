@@ -34,5 +34,16 @@ export function compactNumber(n: number): string {
   return String(n);
 }
 
-export const truncate = (s: string, max: number): string =>
-  s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** Truncates at grapheme boundaries, leaving space for the ellipsis. */
+export function truncate(s: string, max: number): string {
+  if (max <= 0) return '';
+  const characters = Array.from(graphemes.segment(s), ({ segment }) => segment);
+  return characters.length <= max
+    ? s
+    : `${characters
+        .slice(0, max - 1)
+        .join('')
+        .trimEnd()}…`;
+}
