@@ -4,9 +4,12 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-23
+
 ### Fixed
 
 - Spotify playlist cards now select the most recently added songs across all pages.
+- Microcard errors now identify the missing input for each chart type. Progress charts require `percent` and bars and sparklines require `points`.
 
 ## 0.2.0 - 2026-12-23
 
