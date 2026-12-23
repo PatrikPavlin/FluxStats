@@ -21,3 +21,12 @@ export function badgeSnippets(url, label, link) {
     html: href ? `<a href="${htmlAttr(href)}">${imageHtml}</a>` : imageHtml,
   };
 }
+
+// The selected preset's editable link takes precedence over its catalogue link.
+// Other gallery items retain their own catalogue links.
+export function presetCopyLink(state, category, item, presetLinks) {
+  if (state.link_badge !== 'true') return '';
+  if (state.source === 'preset' && state.preset === category && state.preset_item === item)
+    return state.link;
+  return presetLinks[item] ?? '';
+}

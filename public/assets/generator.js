@@ -1,4 +1,4 @@
-import { badgeSnippets, markdownAlt } from './badge-snippets.js';
+import { badgeSnippets, markdownAlt, presetCopyLink } from './badge-snippets.js';
 import { applySharedValue } from './shared-fields.js';
 import { inertBackground } from './modal-background.js';
 
@@ -870,7 +870,7 @@ for (const button of document.querySelectorAll('.preset-copy')) {
     const itemMeta = config.badge.presets.items.find(
       (entry) => entry.category === cat && entry.id === item,
     );
-    const link = s.link_badge === 'true' && PRESET_LINKS[item] ? PRESET_LINKS[item] : '';
+    const link = presetCopyLink(s, cat, item, PRESET_LINKS);
     const { markdown } = badgeSnippets(url, itemMeta?.label || item, link);
     copyWithFeedback(markdown, button, { successText: 'Copied', resetMs: 1400 });
   });
