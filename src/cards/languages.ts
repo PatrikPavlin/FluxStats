@@ -64,7 +64,7 @@ function barsLayout(languages: LanguageShare[], o: LanguagesCardOptions) {
       const s = languageSwatch(lang, i, o.theme, o.palette, false);
       return `<g class="row" style="animation-delay:${60 + i * 60}ms">
       <text class="label" x="${PADDING}" y="${y}">${esc(lang.name)}</text>
-      <text class="value" x="${WIDTH - PADDING}" y="${y}" text-anchor="end">${formatPercent(lang.share)}</text>
+      <text class="value" x="${WIDTH - PADDING}" y="${y}" text-anchor="end">${esc(formatPercent(lang.share))}</text>
     </g>
     ${progressBar({
       x: PADDING,
