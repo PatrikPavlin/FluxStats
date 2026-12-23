@@ -1,4 +1,5 @@
 import { badgeSnippets, markdownAlt } from './badge-snippets.js';
+import { applySharedValue } from './shared-fields.js';
 
 // Generador: arma la URL de la card a partir del formulario, actualiza la
 // vista previa, los snippets y la galería, y guarda el estado en la URL.
@@ -120,7 +121,7 @@ function writeState(params) {
       !config.badge.github.metrics.includes(params.get(name))
     )
       continue;
-    if (params.has(name)) form.elements.namedItem(name).value = params.get(name);
+    if (params.has(name)) applySharedValue(form.elements.namedItem(name), params.get(name));
   }
   for (const name of CHECKBOXES) {
     if (params.has(name)) form.elements[name].checked = params.get(name) === 'true';
@@ -142,7 +143,7 @@ function writeState(params) {
       if (!params.has('icon')) form.elements.icon.value = '';
     } else if (params.get('source') === 'preset' || params.has('preset')) {
       form.querySelector('input[name="source"][value="preset"]').checked = true;
-      if (params.has('item')) form.elements.preset_item.value = params.get('item');
+      if (params.has('item')) applySharedValue(form.elements.preset_item, params.get('item'));
       if (!params.has('value')) {
         form.elements.value.value = PRESET_VALUES[form.elements.preset_item.value] ?? '';
       }
