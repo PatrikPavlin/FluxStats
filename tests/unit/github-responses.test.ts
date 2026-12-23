@@ -17,7 +17,10 @@ const statsUser = {
   issues: { totalCount: 2 },
   repositoriesContributedTo: { totalCount: 0 },
   // Repos the token cannot see arrive as null.
-  repositories: { nodes: [null, { stargazers: { totalCount: 5 } }, null] },
+  repositories: {
+    pageInfo: { hasNextPage: false },
+    nodes: [null, { stargazers: { totalCount: 5 } }, null],
+  },
 };
 
 describe('GitHub responses with inaccessible repos', () => {
@@ -45,12 +48,29 @@ describe('GitHub responses with inaccessible repos', () => {
     const spy = mockGraphQL({
       ...statsUser,
       repositories: {
+        pageInfo: { hasNextPage: false },
         nodes: [{ stargazers: { totalCount: 5 } }, { stargazers: { totalCount: 7 } }],
       },
     });
     const result = await fetchGitHubStats(`all-visible-${Date.now()}`);
     spy.mockRestore();
     expect(result.isSuccess && result.value.totalStars).toBe(12);
+  });
+
+  it('reports unknown stars when the repository connection is truncated', async () => {
+    const spy = mockGraphQL({
+      ...statsUser,
+      repositories: {
+        pageInfo: { hasNextPage: true },
+        nodes: [{ stargazers: { totalCount: 5 } }],
+      },
+    });
+    try {
+      const result = await fetchGitHubStats(`truncated-stars-${Date.now()}`);
+      expect(result.isSuccess && result.value.totalStars).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('the card shows a dash for unknown stars', async () => {
