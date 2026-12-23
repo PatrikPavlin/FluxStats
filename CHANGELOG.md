@@ -4,12 +4,25 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
-- Stats: when GitHub hides repositories from the token (a fine-grained token limited to selected
-  repositories), _Stars earned_ shows `–` instead of a wrong total, and the rank is computed
-  from the other metrics. Partial GitHub responses are logged.
-- Stats: _Commits (past year)_ is now _Contributions (past year)_, since it includes GitHub's
-  anonymous private count, which is not only commits.
-- Docs: which token to use and what the stats card counts.
+## 0.2.0 - 2026-12-23
+
+### Added
+
+- Build badges in Studio with presets, custom links and live GitHub metrics. Copy Markdown or HTML from the preview.
+- Show npm downloads, commit activity and static bar, sparkline and progress charts in READMEs.
+- Enable Spotify top tracks and allowlisted playlists on self-hosted instances. Spotify stays off by default.
+
+### Fixed
+
+- Keep short calendars readable, show tiny language shares correctly and preserve emoji when shortening SVG text.
+- Hide internal repositories in Currently Building and show unknown star totals when GitHub returns incomplete data.
+- Fix compact numbers near a million or billion, refresh cached entries without evicting unrelated keys and validate badge and chart inputs.
+- Keep focus inside the theme dialog and copy the latest form values in Studio.
+
+### Maintenance
+
+- Update Hono to 4.13.26 and address code scanning findings.
+- Document local previews without credentials. Run CI on both release and integration branches.
 
 ## 0.1.1 - 2026-11-25
 

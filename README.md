@@ -217,6 +217,9 @@ Try the [hosted demo](https://fluxstats.xmls.app/) for GitHub cards and badges. 
 2. Deploy with the button and set `GITHUB_TOKEN`. To update later, sync your copy and redeploy.
 3. Use your deployment URL in place of `https://fluxstats.xmls.app` in the public examples and `https://your-host` in the Spotify example.
 
+Automatic Vercel deployments are enabled for `main` and `develop`. If your fork uses
+another production branch, add its name to `git.deploymentEnabled` in `vercel.json`.
+
 To run it on your own server instead, set `GITHUB_TOKEN` (and optionally `PORT`) in `.env`, then
 `bun install && bun run start`. The cache is in memory, so put a CDN or caching proxy in front
 if you expect traffic.

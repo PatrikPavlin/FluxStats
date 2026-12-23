@@ -43,3 +43,10 @@ bun test
 - Escape any external text with `esc()` before putting it in an SVG.
 - Never show private repository names, even if the token can read them.
 - Add tests for new behavior. Tests must not call the network.
+
+## Releases
+
+Open contributor PRs against `develop`. GitHub Actions runs the checks on PRs.
+The hosted project builds a preview from `develop` and publishes `main` to production.
+Maintainers update the version and changelog on `develop`, merge a checked release PR into
+`main`, and tag the resulting production commit.
