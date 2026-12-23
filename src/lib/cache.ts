@@ -20,7 +20,7 @@ export class TtlCache<T> {
   get(key: string): T | undefined {
     const hit = this.store.get(key);
     if (!hit) return undefined;
-    if (hit.expiresAt < Date.now()) {
+    if (hit.expiresAt <= Date.now()) {
       this.store.delete(key);
       return undefined;
     }
@@ -32,7 +32,7 @@ export class TtlCache<T> {
   }
 
   set(key: string, value: T): void {
-    if (this.store.size >= this.maxEntries) {
+    if (!this.store.has(key) && this.store.size >= this.maxEntries) {
       const oldest = this.store.keys().next().value;
       if (oldest !== undefined) this.store.delete(oldest);
     }

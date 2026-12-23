@@ -1,10 +1,11 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { MicrocardQuerySchema } from '@/domain/MicrocardSchema';
 import { CardOptionsSchema } from '@/domain/StatsSchema';
 import { renderMicrocard } from '@/cards/microcard';
 import { renderErrorCard } from '@/cards/error';
-import { DEFAULT_THEME, resolveTheme, themes, type ThemeName } from '@/themes';
+import { resolveTheme } from '@/themes';
 import { loadGitHubCommitActivity } from '@/github/badge-metrics';
 
 export const microcards = new Hono();
@@ -20,7 +21,7 @@ const svg = (body: string, ttl: number) =>
 microcards.get('/static', (c) => {
   const parsed = MicrocardQuerySchema.safeParse(c.req.query());
   if (!parsed.success) {
-    const theme = themes[c.req.query('theme') as ThemeName] ?? themes[DEFAULT_THEME];
+    const theme = errorCardTheme(c.req.query('theme'));
     return svg(
       renderErrorCard(
         `${parsed.error.issues[0]?.path.join('.')}: ${parsed.error.issues[0]?.message}`,
@@ -54,7 +55,7 @@ const GitHubActivityQuery = CardOptionsSchema.extend({
 
 microcards.get('/github/commits', async (c) => {
   const input = c.req.query();
-  const fallbackTheme = themes[input.theme as ThemeName] ?? themes[DEFAULT_THEME];
+  const fallbackTheme = errorCardTheme(input.theme);
   const error = (message: string) => svg(renderErrorCard(message, fallbackTheme), 60);
   const parsed = GitHubActivityQuery.safeParse(input);
   if (!parsed.success)

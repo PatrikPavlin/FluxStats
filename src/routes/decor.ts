@@ -1,3 +1,4 @@
+import { errorCardTheme } from '@/routes/error-theme';
 import { Hono, type Context } from 'hono';
 import type { z } from 'zod';
 import {
@@ -9,7 +10,7 @@ import {
 import { renderDivider, renderTerminal } from '@/cards/decor';
 import { renderBadge } from '@/cards/badge';
 import { renderErrorCard } from '@/cards/error';
-import { DEFAULT_THEME, resolveTheme, themes, type Theme, type ThemeName } from '@/themes';
+import { resolveTheme, type Theme } from '@/themes';
 
 // Sin datos externos: el SVG solo depende de la URL, así que se cachea un día.
 const CACHE_OK = 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800';
@@ -30,7 +31,7 @@ function serveDecor<S extends z.ZodType<CardOptions, unknown>>(
   const parsed = schema.safeParse(c.req.query());
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    const theme = themes[c.req.query('theme') as ThemeName] ?? themes[DEFAULT_THEME];
+    const theme = errorCardTheme(c.req.query('theme'));
     return svg(renderErrorCard(`${issue?.path.join('.')}: ${issue?.message}`, theme), CACHE_ERROR);
   }
   const q: z.output<S> = parsed.data;

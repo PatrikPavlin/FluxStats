@@ -1,19 +1,27 @@
 # FluxStats
 
-[![CI](https://github.com/zSnowww/FluxStats/actions/workflows/ci.yml/badge.svg)](https://github.com/zSnowww/FluxStats/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/zSnowww/FluxStats)](https://github.com/zSnowww/FluxStats/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Dynamic SVG cards, badges, and charts for your GitHub README. Pick a style in the Studio,
+preview it with your data, and copy the Markdown.
 
-Dynamic SVG cards for your GitHub README. Built with [Hono](https://hono.dev) on Bun.
+[![Open FluxStats Studio](https://fluxstats.xmls.app/api/badges/static?label=FLUXSTATS&value=Open%20Studio&theme=xml-studio&style=editorial)](https://fluxstats.xmls.app/)
+[![CI status](https://fluxstats.xmls.app/api/badges/github/ci?owner=zSnowww&repo=FluxStats&workflow=ci.yml&theme=xml-studio&style=outline)](https://github.com/zSnowww/FluxStats/actions/workflows/ci.yml)
+[![Latest release](https://fluxstats.xmls.app/api/badges/github/release?owner=zSnowww&repo=FluxStats&theme=xml-studio&style=outline)](https://github.com/zSnowww/FluxStats/releases)
+[![License](https://fluxstats.xmls.app/api/badges/github/license?owner=zSnowww&repo=FluxStats&theme=xml-studio&style=outline)](LICENSE)
 
-<img src="docs/profile.svg" alt="Profile card with sample data" />
-<img src="docs/activity.svg" alt="Activity card with sample data" />
+**Currently Building** shows which public repositories you've worked on most over the last
+30 days. Click the card to customize this example in the [Studio](https://fluxstats.xmls.app/).
+
+[![Currently Building for zSnowww](https://fluxstats.xmls.app/api/github/building?username=zSnowww&repos_count=3&theme=ryoku&animate=false)](https://fluxstats.xmls.app/?card=building&username=zSnowww&repos_count=3&theme=ryoku&animate=false)
+
+Paste this into your GitHub profile README and replace `zSnowww` with your username.
 
 ```md
-![stats](https://your-host/api/github/stats?username=octocat&theme=graphite)
+![Currently Building](https://fluxstats.xmls.app/api/github/building?username=zSnowww&repos_count=3&theme=ryoku)
 ```
 
 ## Cards
+
+[![Contribution activity](https://fluxstats.xmls.app/api/github/contributions?username=zSnowww&type=activity&theme=tokyo-night&animate=false)](https://fluxstats.xmls.app/?card=activity&username=zSnowww&theme=tokyo-night)
 
 All cards accept the common parameters below, plus their own.
 
@@ -53,7 +61,7 @@ pull requests, reviews and other contribution types. It is not a count of privat
 Private and internal repository names are never displayed, even if the token can access them.
 
 ```md
-![Currently building](https://your-host/api/github/building?username=zSnowww&theme=ryoku&accent_color=e2342a)
+![Currently building](https://fluxstats.xmls.app/api/github/building?username=zSnowww&theme=ryoku&accent_color=e2342a)
 ```
 
 Languages are measured by code size across the user's public, non-fork repos; anything past
@@ -79,7 +87,7 @@ character (CJK and emoji count as double width).
 `/api/badges/static` creates a custom badge without GitHub data. For example:
 
 ```md
-![Build](https://your-host/api/badges/static?label=BUILD&value=Passing&theme=xml-studio&style=outline&icon=dot&radius=6&height=30)
+![Build](https://fluxstats.xmls.app/api/badges/static?label=BUILD&value=Passing&theme=xml-studio&style=outline&icon=dot&radius=6&height=30)
 ```
 
 | Parameter                                  | Values / limit                                                         | Default                 |
@@ -116,11 +124,11 @@ specific badges from a preset, for example `?items=Telegram,GitHub`.
 
 ### GitHub repository badges
 
-The first dynamic badges use public GitHub data. Replace `your-host`, `OWNER`, and `REPO`:
+These dynamic examples use public GitHub data. Replace `owner` and `repo` with your own repository:
 
 ```md
-![Stars](https://your-host/api/badges/github/stars?owner=OWNER&repo=REPO&theme=xml-studio-light&style=editorial)
-![Release](https://your-host/api/badges/github/release?owner=OWNER&repo=REPO&theme=xml-studio)
+![Stars](https://fluxstats.xmls.app/api/badges/github/stars?owner=zSnowww&repo=FluxStats&theme=xml-studio-light&style=editorial)
+![Release](https://fluxstats.xmls.app/api/badges/github/release?owner=zSnowww&repo=FluxStats&theme=xml-studio)
 ```
 
 Available metric paths are `stars`, `forks`, `release`, `license`, and `issues`.
@@ -132,8 +140,8 @@ one minute. A repository with no published release displays `none` with a one-mi
 CI and activity badges use the same endpoint family:
 
 ```md
-![CI](https://your-host/api/badges/github/ci?owner=OWNER&repo=REPO&workflow=ci.yml&theme=xml-studio)
-![Commits](https://your-host/api/badges/github/commits?owner=OWNER&repo=REPO&days=30&theme=xml-studio-light)
+![CI](https://fluxstats.xmls.app/api/badges/github/ci?owner=zSnowww&repo=FluxStats&workflow=ci.yml&theme=xml-studio)
+![Commits](https://fluxstats.xmls.app/api/badges/github/commits?owner=zSnowww&repo=FluxStats&days=30&theme=xml-studio-light)
 ```
 
 `ci` reads the latest run of the specified workflow on the repository's default branch;
@@ -142,10 +150,10 @@ states. `commits` counts commits in 1–90 UTC calendar days, including today. I
 every 15 minutes; if more than 1000 commits match, it displays `1000+` instead of an exact total.
 
 An npm downloads badge uses `package` and `period=last-week|last-month`, including scoped
-packages such as `@scope/pkg` (URL-encode the package name):
+packages such as `@hono/node-server` (URL-encode the package name):
 
 ```md
-![npm downloads](https://your-host/api/badges/npm/downloads?package=%40scope%2Fpkg&period=last-week&theme=xml-studio-light)
+![npm downloads](https://fluxstats.xmls.app/api/badges/npm/downloads?package=%40hono%2Fnode-server&period=last-week&theme=xml-studio-light)
 ```
 
 Successful npm counts refresh hourly; an unavailable package or service shows an error SVG
@@ -157,15 +165,18 @@ Compact SVG charts are available at `/api/microcards/static`. Static examples us
 numbers in the URL; they do not claim to measure a live service:
 
 ```md
-![Coverage](https://your-host/api/microcards/static?label=COVERAGE&value=87.5%25&kind=progress&percent=87.5&theme=xml-studio-light)
-![Activity](https://your-host/api/microcards/static?label=ACTIVITY&value=%2B24&kind=bar&points=10,40,0,80,60,100&theme=xml-studio)
+![Coverage](https://fluxstats.xmls.app/api/microcards/static?label=COVERAGE&value=87.5%25&kind=progress&percent=87.5&theme=xml-studio-light)
+![Activity](https://fluxstats.xmls.app/api/microcards/static?label=ACTIVITY&value=%2B24&kind=bar&points=10,40,0,80,60,100&theme=xml-studio)
 ```
 
 `kind` is `bar`, `sparkline`, or `progress`. Bars and sparklines require 2–30 comma-separated
 `points` in the range 0–100. Progress requires `percent` in the same range. Static Microcards
 are cached for a day.
 
-For live GitHub commit activity, use `/api/microcards/github/commits?owner=OWNER&repo=REPO&days=30`.
+For live GitHub commit activity, use `/api/microcards/github/commits?owner=zSnowww&repo=FluxStats&days=30`.
+
+[![FluxStats commit activity](https://fluxstats.xmls.app/api/microcards/github/commits?owner=zSnowww&repo=FluxStats&days=30&theme=xml-studio)](https://github.com/zSnowww/FluxStats/commits/develop/)
+
 It reuses the commit series behind the badge, fills zero-commit UTC days, and refreshes every
 15 minutes. An empty repository displays `no data`; above the 1000-commit counting limit,
 the card shows `1000+` alongside the chart from the first 1000 commits.
@@ -194,7 +205,7 @@ Every theme is checked for WCAG AA text contrast in `tests/unit/themes.test.ts`.
 
 ## Self-hosting
 
-There is no public instance: run your own, with your own GitHub API quota.
+Try the [hosted demo](https://fluxstats.xmls.app/) for GitHub cards and badges. Run your own instance to use your own GitHub API quota or Spotify account.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FzSnowww%2FFluxStats&env=GITHUB_TOKEN&envDescription=GitHub%20token%20with%20read-only%20access%20to%20public%20data)
 
@@ -204,16 +215,55 @@ There is no public instance: run your own, with your own GitHub API quota.
    from it, even public ones, and the stats card can't add up stars (it shows `–`). Don't grant
    access to private repositories: the cards don't need it.
 2. Deploy with the button and set `GITHUB_TOKEN`. To update later, sync your copy and redeploy.
-3. Use your deployment URL in place of `your-host`.
+3. Use your deployment URL in place of `https://fluxstats.xmls.app` in the public examples and `https://your-host` in the Spotify example.
+
+Automatic Vercel deployments are enabled for `main` and `develop`. If your fork uses
+another production branch, add its name to `git.deploymentEnabled` in `vercel.json`.
 
 To run it on your own server instead, set `GITHUB_TOKEN` (and optionally `PORT`) in `.env`, then
 `bun install && bun run start`. The cache is in memory, so put a CDN or caching proxy in front
 if you expect traffic.
 
+### Spotify cards
+
+The hosted production site displays the maintainer's top tracks and selected playlists.
+Spotify is off in previews and disabled by default on new installations. Each instance
+uses one Spotify account. To display your own listening history, deploy your own instance.
+
+Enabling Spotify makes the resulting SVGs public. On Vercel, scope the settings below to
+Production and redeploy after changing them. Keep the credentials out of preview builds.
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+   and add `http://127.0.0.1:8888/callback` as a redirect URI.
+2. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in your local `.env`, then run
+   `bun run spotify:auth`. Open the URL it prints to authorize your Spotify account.
+   The script saves `SPOTIFY_REFRESH_TOKEN` and `SPOTIFY_AUTHORIZED_AT` in `.env`.
+3. Set `SPOTIFY_ENABLED=true` and the Spotify credentials on your own server. To enable
+   playlist cards, set `SPOTIFY_PLAYLIST_IDS` to a comma-separated list of playlist IDs or
+   URLs you want to make visible in public SVGs. An empty list keeps all playlists disabled.
+   Run the authorization script again if Spotify revokes or expires the refresh token.
+
+| Card       | Endpoint                  | Options                                                  |
+| ---------- | ------------------------- | -------------------------------------------------------- |
+| Top tracks | `/api/spotify/top-tracks` | `range=short\|medium\|long`, `count=1–10`                |
+| Playlist   | `/api/spotify/playlist`   | `id=PLAYLIST_ID`, `order=recent\|playlist`, `count=1–10` |
+
+Choose `style=editorial` or `style=mixtape` for 300 px cover art, or `style=compact`
+for 64 px thumbnails. If Spotify has no image at the requested size, FluxStats uses
+the closest available size at or above it, or the largest available size below it.
+The default style is `classic`. Theme and color overrides also work on Spotify cards.
+
+```md
+[![My top tracks](https://your-host/api/spotify/top-tracks?style=editorial&range=short)](https://open.spotify.com/track/TRACK_ID)
+```
+
+Replace the link target with the relevant Spotify track or playlist. Keep your credentials
+in server environment variables and share only the card URL.
+
 ## Development
 
 ```sh
-cp .env.example .env   # add a GITHUB_TOKEN
+install -m 600 .env.example .env   # add a GITHUB_TOKEN
 bun install
 bun run dev            # http://localhost:3100 opens the card generator
 bun run preview        # renders every card × theme into preview/index.html with sample data

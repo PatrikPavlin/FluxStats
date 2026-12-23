@@ -35,10 +35,14 @@ function responses(
     start.setUTCHours(0, 0, 0, 0);
     start.setUTCDate(start.getUTCDate() - 29);
     expect(from).toBe(start.toISOString());
-    const repo = (nameWithOwner: string, count: number, isPrivate = false) => ({
+    const repo = (
+      nameWithOwner: string,
+      count: number,
+      visibility: 'PUBLIC' | 'PRIVATE' | 'INTERNAL' = 'PUBLIC',
+    ) => ({
       repository: {
         nameWithOwner,
-        isPrivate,
+        visibility,
         description: 'A project',
         primaryLanguage: { name: 'TypeScript', color: '#3178c6' },
       },
@@ -56,7 +60,8 @@ function responses(
               ? []
               : [
                   repo('me/small', 3),
-                  repo('secret/hidden-project', 15, true),
+                  repo('secret/hidden-project', 15, 'PRIVATE'),
+                  repo('secret/internal-project', 8, 'INTERNAL'),
                   { repository: null, contributions: { totalCount: 2 } },
                   repo('me/big', 10),
                   repo('me/zero', 0),
@@ -88,6 +93,7 @@ describe('Currently building card', () => {
     expect(svg).toContain('40 contributions');
     expect(svg).toContain('Private &amp; other work');
     expect(svg).not.toContain('hidden-project');
+    expect(svg).not.toContain('internal-project');
     expect(svg).not.toContain('me/small');
     expect(svg).not.toContain('me/zero');
   });

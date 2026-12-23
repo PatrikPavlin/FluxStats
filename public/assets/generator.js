@@ -1,3 +1,8 @@
+import { badgeSnippets, markdownAlt, presetCopyLink } from './badge-snippets.js';
+import { applySharedValue } from './shared-fields.js';
+import { inertBackground } from './modal-background.js';
+import { currentSnippet } from './copy-snippet.js';
+
 // Generador: arma la URL de la card a partir del formulario, actualiza la
 // vista previa, los snippets y la galería, y guarda el estado en la URL.
 const config = JSON.parse(document.getElementById('config').textContent);
@@ -118,7 +123,7 @@ function writeState(params) {
       !config.badge.github.metrics.includes(params.get(name))
     )
       continue;
-    if (params.has(name)) form.elements.namedItem(name).value = params.get(name);
+    if (params.has(name)) applySharedValue(form.elements.namedItem(name), params.get(name));
   }
   for (const name of CHECKBOXES) {
     if (params.has(name)) form.elements[name].checked = params.get(name) === 'true';
@@ -140,7 +145,7 @@ function writeState(params) {
       if (!params.has('icon')) form.elements.icon.value = '';
     } else if (params.get('source') === 'preset' || params.has('preset')) {
       form.querySelector('input[name="source"][value="preset"]').checked = true;
-      if (params.has('item')) form.elements.preset_item.value = params.get('item');
+      if (params.has('item')) applySharedValue(form.elements.preset_item, params.get('item'));
       if (!params.has('value')) {
         form.elements.value.value = PRESET_VALUES[form.elements.preset_item.value] ?? '';
       }
@@ -218,10 +223,6 @@ const badgeGalleryState = (s) =>
       }
     : s;
 
-const markdownAlt = (value) => value.replace(/[\r\n]+/g, ' ').replace(/([\\\[\]])/g, '\\$1');
-const htmlAttr = (value) =>
-  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
 function setStatus(text) {
   $('status').textContent = text;
   $('preview').classList.toggle('has-status', Boolean(text));
@@ -235,6 +236,7 @@ const themeDrawerTriggers = [
 ];
 let lastDrawerTrigger = null;
 let previousBodyOverflow = '';
+let restoreBackground = () => {};
 
 const isThemeDrawerOpen = () => Boolean(themeDrawer && !themeDrawer.hidden);
 
@@ -268,6 +270,7 @@ function openThemeDrawer(trigger) {
           ? document.activeElement
           : null;
     previousBodyOverflow = document.body.style.overflow;
+    restoreBackground = inertBackground(themeDrawer, themeDrawerBackdrop);
   }
   themeDrawer.hidden = false;
   if (themeDrawerBackdrop) themeDrawerBackdrop.hidden = false;
@@ -284,6 +287,7 @@ function closeThemeDrawer() {
   if (themeDrawerBackdrop) themeDrawerBackdrop.hidden = true;
   setDrawerTriggersExpanded(false);
   document.body.style.overflow = previousBodyOverflow;
+  restoreBackground();
   const restoreTarget =
     lastDrawerTrigger && lastDrawerTrigger.isConnected ? lastDrawerTrigger : $('theme-drawer-open');
   lastDrawerTrigger = null;
@@ -426,7 +430,7 @@ function update() {
       page.set('metric', s.metric);
     }
   } else if (card.id !== config.cards[0].id) page.set('card', card.id);
-  history.replaceState(null, '', `${location.pathname}?${page}`);
+  history.replaceState(null, '', `${location.pathname}?${page}${location.hash}`);
 
   const summaryEl = $('active-summary');
   if (summaryEl) {
@@ -439,6 +443,8 @@ function update() {
   updatePresetGallery(s);
 
   const endpointEl = $('stage-endpoint');
+  const copyMarkdown = $('copy-markdown');
+  const copyHtml = $('copy-html');
   const invalidRepo =
     githubBadge &&
     (!USERNAME.test(s.owner) || !REPOSITORY.test(s.repo) || s.repo === '.' || s.repo === '..');
@@ -467,6 +473,8 @@ function update() {
               : 'Enter a GitHub username.',
     );
     $('preview-img').removeAttribute('src');
+    copyMarkdown.disabled = true;
+    copyHtml.disabled = true;
     $('markdown').textContent = '';
     $('html').textContent = '';
     if (endpointEl) endpointEl.textContent = '';
@@ -474,6 +482,8 @@ function update() {
     return;
   }
 
+  copyMarkdown.disabled = false;
+  copyHtml.disabled = false;
   const path = cardPath(s);
   if (endpointEl) endpointEl.textContent = path;
   const url = `${location.origin}${path}`;
@@ -482,14 +492,15 @@ function update() {
     setStatus('Loading…');
     img.src = url;
   }
-  const alt = markdownAlt(
-    badgeMode ? (presetBadge ? s.preset_item || s.preset : s.label || s.metric) : card.alt,
-  );
+  const alt = badgeMode
+    ? presetBadge
+      ? s.preset_item || s.preset
+      : s.label || s.metric
+    : card.alt;
   const link = badgeMode && s.link_badge === 'true' && s.link ? s.link : '';
-  $('markdown').textContent = link ? `[![${alt}](${url})](${link})` : `![${alt}](${url})`;
-  $('html').textContent = link
-    ? `<a href="${htmlAttr(link)}"><img src="${url}" alt="${alt}" /></a>`
-    : `<img src="${url}" alt="${alt}" />`;
+  const snippets = badgeSnippets(url, alt, link);
+  $('markdown').textContent = snippets.markdown;
+  $('html').textContent = snippets.html;
   updateGallery(s);
   updateStyleGallery(s);
 }
@@ -860,9 +871,8 @@ for (const button of document.querySelectorAll('.preset-copy')) {
     const itemMeta = config.badge.presets.items.find(
       (entry) => entry.category === cat && entry.id === item,
     );
-    const alt = markdownAlt(itemMeta?.label || item);
-    const link = s.link_badge === 'true' && PRESET_LINKS[item] ? PRESET_LINKS[item] : '';
-    const markdown = link ? `[![${alt}](${url})](${link})` : `![${alt}](${url})`;
+    const link = presetCopyLink(s, cat, item, PRESET_LINKS);
+    const { markdown } = badgeSnippets(url, itemMeta?.label || item, link);
     copyWithFeedback(markdown, button, { successText: 'Copied', resetMs: 1400 });
   });
 }
@@ -895,12 +905,12 @@ for (const tile of document.querySelectorAll('[data-badge-style]')) {
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', () => {
     const target = $(button.dataset.copy);
-    const text = target?.textContent;
+    clearTimeout(timer);
+    const text = currentSnippet(update, target);
     if (!text) return;
     copyWithFeedback(text, button, {
       successText: 'Copied',
       resetMs: 1500,
-      getRestoreText: () => 'Copy',
       onError: () => {
         button.textContent = 'Press Ctrl+C';
         getSelection().selectAllChildren(target);

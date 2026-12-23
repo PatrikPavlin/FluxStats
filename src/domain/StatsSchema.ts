@@ -1,3 +1,4 @@
+import { extractPlaylistId } from '@/spotify/config';
 import { z } from 'zod';
 import { DEFAULT_THEME, THEME_NAMES } from '@/themes';
 import { ICON_NAMES } from '@/cards/icons';
@@ -157,4 +158,33 @@ export const BadgeQuerySchema = CardOptionsSchema.extend({
 export const DividerQuerySchema = CardOptionsSchema.extend({
   label: shortText(20).optional(),
   width: z.coerce.number().int().min(200).max(1200).default(800),
+});
+
+// ── Spotify (solo la cuenta del dueño de la instancia) ──
+
+const RANGE_ALIASES = { short: 'short_term', medium: 'medium_term', long: 'long_term' } as const;
+
+const SpotifyCardQuerySchema = CardOptionsSchema.extend({
+  style: z.enum(['classic', 'editorial', 'compact', 'mixtape']).default('classic'),
+});
+
+export type SpotifyCardStyle = z.output<typeof SpotifyCardQuerySchema>['style'];
+
+export const TopTracksQuerySchema = SpotifyCardQuerySchema.extend({
+  /** short ≈ 4 semanas, medium ≈ 6 meses, long ≈ 1 año */
+  range: z
+    .enum(['short', 'medium', 'long'])
+    .default('short')
+    .transform((r) => RANGE_ALIASES[r]),
+  count: z.coerce.number().int().min(1).max(10).default(5),
+});
+
+export const PlaylistQuerySchema = SpotifyCardQuerySchema.extend({
+  /** ID o URL de la playlist (open.spotify.com/playlist/…) */
+  id: requiredString()
+    .trim()
+    .transform(extractPlaylistId)
+    .pipe(z.string().regex(/^[A-Za-z0-9]{22}$/, 'Invalid Spotify playlist ID')),
+  count: z.coerce.number().int().min(1).max(10).default(5),
+  order: z.enum(['recent', 'playlist']).default('recent'),
 });

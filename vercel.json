@@ -3,5 +3,12 @@
   "bunVersion": "1.x",
   "framework": null,
   "installCommand": "bun install",
-  "buildCommand": "bun run build:vercel"
+  "buildCommand": "bun run build:vercel",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "develop": true,
+      "main": true
+    }
+  }
 }

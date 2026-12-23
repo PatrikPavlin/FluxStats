@@ -12,7 +12,7 @@ interface BuildingUser {
     commitContributionsByRepository: Array<{
       repository: {
         nameWithOwner: string;
-        isPrivate: boolean;
+        visibility: 'PUBLIC' | 'PRIVATE' | 'INTERNAL';
         description: string | null;
         primaryLanguage: { name: string; color: string | null } | null;
       } | null;
@@ -42,7 +42,7 @@ export const fetchCurrentlyBuilding = (
           contributionsCollection(from: "${start.toISOString()}", to: "${now.toISOString()}") {
             contributionCalendar { totalContributions }
             commitContributionsByRepository(maxRepositories: 100) {
-              repository { nameWithOwner isPrivate description primaryLanguage { name color } }
+              repository { nameWithOwner visibility description primaryLanguage { name color } }
               contributions { totalCount }
             }
           }
@@ -62,7 +62,7 @@ export const fetchCurrentlyBuilding = (
       : 0;
     const repos = user.contributionsCollection.commitContributionsByRepository
       .flatMap(({ repository, contributions }) =>
-        repository && !repository.isPrivate && contributions.totalCount > 0
+        repository && repository.visibility === 'PUBLIC' && contributions.totalCount > 0
           ? [
               {
                 name: repository.nameWithOwner,
