@@ -196,6 +196,65 @@ describe('Spotify data and routes', () => {
     },
   };
 
+  it('selects the five newest tracks across 139 entries and preserves playlist order', async () => {
+    const entries = Array.from({ length: 139 }, (_, i) => ({
+      ...apiPlaylist.items.items[0]!,
+      item: { ...apiTracks[0]!, name: 'song-' + i },
+      added_at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+      is_local: i === 49 || i === 138,
+    }));
+    entries[3]!.added_at = '2026-03-01T00:00:00Z';
+    entries[84]!.added_at = '2026-02-01T00:00:00Z';
+    const offsets: number[] = [];
+    const m = mockSpotify((url) => {
+      const { pathname, searchParams } = new URL(url);
+      const offset = Number(searchParams.get('offset'));
+      const page = { total: entries.length, items: entries.slice(offset, offset + 50) };
+      if (!pathname.endsWith('/items')) return Response.json({ ...apiPlaylist, items: page });
+      offsets.push(offset);
+      return Response.json(page);
+    });
+    try {
+      const recent = await fetchPlaylist(PLAYLIST_ID, 5, 'recent');
+      expect(recent.isSuccess && recent.value.tracks.map((t) => t.name)).toEqual(
+        [3, 84, 137, 136, 135].map((i) => 'song-' + i),
+      );
+      const original = await fetchPlaylist(PLAYLIST_ID, 2, 'playlist');
+      expect(original.isSuccess && original.value.tracks.map((t) => t.name)).toEqual([
+        'song-0',
+        'song-1',
+      ]);
+      expect(offsets).toEqual([50, 100]);
+    } finally {
+      m.restore();
+    }
+  });
+
+  it('retries incomplete playlists without caching partial results', async () => {
+    let attempts = 0;
+    const m = mockSpotify((url) => {
+      if (!url.includes('/items?'))
+        return Response.json({
+          ...apiPlaylist,
+          items: { total: 10, items: apiPlaylist.items.items.slice(0, 5) },
+        });
+      attempts++;
+      if (attempts === 1) return new Response(null, { status: 503 });
+      return Response.json({
+        total: 10,
+        items: attempts === 2 ? [] : apiPlaylist.items.items.slice(5),
+      });
+    });
+    try {
+      expect((await fetchPlaylist(PLAYLIST_ID, 5, 'recent')).isFailure).toBe(true);
+      expect((await fetchPlaylist(PLAYLIST_ID, 5, 'recent')).isFailure).toBe(true);
+      const result = await fetchPlaylist(PLAYLIST_ID, 5, 'recent');
+      expect(result.isSuccess && result.value.tracks[0]?.name).toBe('t9');
+    } finally {
+      m.restore();
+    }
+  });
+
   it('renders each style with the right covers on both SVG routes', async () => {
     const coverImages = (kind: string) =>
       [640, 64, 300].map((width) => ({

@@ -4,6 +4,10 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+### Fixed
+
+- Spotify playlist cards now select the most recently added songs across all pages.
+
 ## 0.2.0 - 2026-12-23
 
 ### Added

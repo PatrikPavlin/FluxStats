@@ -219,11 +219,35 @@ interface ApiPlaylist {
   // Desde feb 2026 la lista se llama `items` (antes `tracks`) y cada entrada usa `item`.
   items: {
     total: number;
-    items: Array<{ added_at: string; is_local: boolean; item: ApiTrack | null }>;
+    items: Array<{ added_at: string | null; is_local: boolean; item: ApiTrack | null }>;
   };
 }
 
 const playlistCache = new TtlCache<ApiPlaylist>(30 * 60 * 1000);
+
+async function loadPlaylist(id: string): Promise<Result<ApiPlaylist, AppError>> {
+  const path = `/playlists/${encodeURIComponent(id)}`;
+  const result = await spotifyGet<ApiPlaylist>(path);
+  if (result.isFailure) return failure(result.error);
+
+  // El offset incluye también canciones locales y no disponibles. Filtramos
+  // después de completar todas las páginas para mantener el orden original.
+  const first = result.value.items;
+  if (!first?.items) return result;
+  const { items, total } = first;
+  while (items.length < total) {
+    const page = await spotifyGet<ApiPlaylist['items']>(
+      `${path}/items?offset=${items.length}&limit=50`,
+    );
+    if (page.isFailure) return failure(page.error);
+    const batch = page.value.items;
+    if (!batch?.length || page.value.total !== total || items.length + batch.length > total) {
+      return failure(AppError.external('Spotify returned an inconsistent playlist page'));
+    }
+    items.push(...batch);
+  }
+  return result;
+}
 
 /**
  * Metadatos y canciones de una playlist. Spotify solo devuelve las canciones
@@ -239,23 +263,23 @@ export async function fetchPlaylist(
   if (!isPlaylistAllowed(id))
     return failure(AppError.notFound('This playlist is not enabled on this server'));
 
-  const res = await cached(playlistCache, id, () =>
-    spotifyGet<ApiPlaylist>(`/playlists/${encodeURIComponent(id)}`),
-  );
+  const res = await cached(playlistCache, id, () => loadPlaylist(id));
   if (res.isFailure) return failure(res.error);
   const p = res.value;
 
   const entries = (p.items?.items ?? []).filter(
     (e): e is typeof e & { item: ApiTrack } => !!e.item && !e.is_local,
   );
-  if (order === 'recent') entries.sort((a, b) => b.added_at.localeCompare(a.added_at));
+  if (order === 'recent')
+    entries.sort((a, b) => (b.added_at ?? '').localeCompare(a.added_at ?? ''));
 
   const [cover, tracks] = await Promise.all([
     toDataUri(selectCover(p.images ?? [], 72, coverSize)),
     Promise.all(
-      entries
-        .slice(0, limit)
-        .map(async (e) => ({ ...(await toTrack(e.item, 36, coverSize)), addedAt: e.added_at })),
+      entries.slice(0, limit).map(async (e) => ({
+        ...(await toTrack(e.item, 36, coverSize)),
+        addedAt: e.added_at ?? '',
+      })),
     ),
   ]);
   return success({
