@@ -13,7 +13,9 @@ export const esc = (value: string | number): string => {
     const point = character.codePointAt(0)!;
     safe +=
       (point < 0x20 && point !== 9 && point !== 10 && point !== 13) ||
-      (point >= 0xd800 && point <= 0xdfff)
+      (point >= 0xd800 && point <= 0xdfff) ||
+      point === 0xfffe ||
+      point === 0xffff
         ? '\uFFFD'
         : character;
   }
