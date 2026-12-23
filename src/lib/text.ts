@@ -3,9 +3,14 @@
  * pieces that depend on width (badges, typing cursor) use mono: 0.6em per
  * character, 1em for CJK and emoji (full width).
  */
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 export function monoWidth(text: string, fontSize: number): number {
   let em = 0;
-  for (const ch of text) em += isWide(ch) ? 1 : 0.6;
+  for (const { segment } of graphemes.segment(text)) {
+    // Joined emoji and flags occupy one wide cell; combining marks add no cell.
+    em += Array.from(segment).some(isWide) ? 1 : 0.6;
+  }
   return em * fontSize;
 }
 
@@ -19,7 +24,9 @@ function isWide(ch: string): boolean {
     (cp >= 0xfe30 && cp <= 0xfe4f) ||
     (cp >= 0xff00 && cp <= 0xff60) || // full width
     (cp >= 0xffe0 && cp <= 0xffe6) ||
-    (cp >= 0x1f300 && cp <= 0x1faff) // emoji
+    (cp >= 0x1f1e6 && cp <= 0x1f1ff) || // regional indicators / flags
+    (cp >= 0x1f300 && cp <= 0x1faff) || // emoji
+    (cp >= 0x20000 && cp <= 0x3ffff) // supplementary CJK ideographs
   );
 }
 
