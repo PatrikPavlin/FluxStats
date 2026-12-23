@@ -205,7 +205,7 @@ Every theme is checked for WCAG AA text contrast in `tests/unit/themes.test.ts`.
 
 ## Self-hosting
 
-Try the [hosted demo](https://fluxstats.xmls.app/) for GitHub cards and badges. Run your own instance to use your own GitHub API quota or enable Spotify.
+Try the [hosted demo](https://fluxstats.xmls.app/) for GitHub cards and badges. Run your own instance to use your own GitHub API quota or Spotify account.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FzSnowww%2FFluxStats&env=GITHUB_TOKEN&envDescription=GitHub%20token%20with%20read-only%20access%20to%20public%20data)
 
@@ -226,8 +226,12 @@ if you expect traffic.
 
 ### Spotify cards
 
-Spotify cards are disabled by default, including on the hosted demo. Each self-hosted
-instance reads from one Spotify account and serves the resulting SVGs publicly when enabled.
+The hosted production site displays the maintainer's top tracks and selected playlists.
+Spotify is off in previews and disabled by default on new installations. Each instance
+uses one Spotify account. To display your own listening history, deploy your own instance.
+
+Enabling Spotify makes the resulting SVGs public. On Vercel, scope the settings below to
+Production and redeploy after changing them. Keep the credentials out of preview builds.
 
 1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
    and add `http://127.0.0.1:8888/callback` as a redirect URI.
