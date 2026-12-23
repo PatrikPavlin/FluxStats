@@ -1,4 +1,4 @@
-import { badgeSnippets, markdownAlt } from './badge-snippets.js';
+import { badgeSnippets, markdownAlt, presetCopyLink } from './badge-snippets.js';
 
 // Generador: arma la URL de la card a partir del formulario, actualiza la
 // vista previa, los snippets y la galería, y guarda el estado en la URL.
@@ -865,7 +865,7 @@ for (const button of document.querySelectorAll('.preset-copy')) {
     const itemMeta = config.badge.presets.items.find(
       (entry) => entry.category === cat && entry.id === item,
     );
-    const link = s.link_badge === 'true' && PRESET_LINKS[item] ? PRESET_LINKS[item] : '';
+    const link = presetCopyLink(s, cat, item, PRESET_LINKS);
     const { markdown } = badgeSnippets(url, itemMeta?.label || item, link);
     copyWithFeedback(markdown, button, { successText: 'Copied', resetMs: 1400 });
   });
