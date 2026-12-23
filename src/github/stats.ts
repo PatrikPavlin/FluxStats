@@ -36,6 +36,9 @@ const QUERY = /* GraphQL */ `
         privacy: PUBLIC
         orderBy: { field: STARGAZERS, direction: DESC }
       ) {
+        pageInfo {
+          hasNextPage
+        }
         nodes {
           stargazers {
             totalCount
@@ -58,7 +61,10 @@ interface StatsUser {
   issues: { totalCount: number };
   repositoriesContributedTo: { totalCount: number };
   // GitHub returns `null` in place of repos the token cannot see.
-  repositories: { nodes: Array<{ stargazers: { totalCount: number } } | null> };
+  repositories: {
+    pageInfo: { hasNextPage: boolean };
+    nodes: Array<{ stargazers: { totalCount: number } } | null>;
+  };
 }
 
 const cache = new TtlCache<GitHubStats>(30 * 60 * 1000);
@@ -70,10 +76,11 @@ export const fetchGitHubStats = (username: string): Promise<Result<GitHubStats, 
 
 /**
  * Stars across the user's public repos. A token limited to selected repositories gets `null` for
- * every other repo, even public ones: then the total is unknown, not zero.
+ * every other repo, even public ones: then the total is unknown, not zero. Also
+ * treat a truncated list as unknown rather than report an incomplete sum.
  */
-function sumStars(nodes: StatsUser['repositories']['nodes']): number | null {
-  if (nodes.some((r) => r === null)) return null;
+function sumStars({ nodes, pageInfo }: StatsUser['repositories']): number | null {
+  if (pageInfo?.hasNextPage || nodes.some((r) => r === null)) return null;
   return nodes.reduce((acc, r) => acc + (r?.stargazers.totalCount ?? 0), 0);
 }
 
@@ -83,7 +90,7 @@ function toStats(user: StatsUser): GitHubStats {
     commits: c.totalCommitContributions + c.restrictedContributionsCount,
     prs: user.pullRequests.totalCount,
     issues: user.issues.totalCount,
-    stars: sumStars(user.repositories.nodes),
+    stars: sumStars(user.repositories),
     followers: user.followers.totalCount,
   };
   return {
