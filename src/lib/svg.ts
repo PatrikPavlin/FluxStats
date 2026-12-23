@@ -22,18 +22,19 @@ export const esc = (value: string | number): string => {
   return safe.replace(/[&<>"']/g, (ch) => ESCAPES[ch] ?? ch);
 };
 
-/** 1234 -> "1.2k", 1_500_000 -> "1.5M" */
+/** 1234 -> "1.2k", 1_500_000 -> "1.5M", 999_999 -> "1M" */
 export function compactNumber(n: number): string {
   if (n < 1000) return String(n);
   const units = [
-    { v: 1e9, s: 'B' },
-    { v: 1e6, s: 'M' },
     { v: 1e3, s: 'k' },
+    { v: 1e6, s: 'M' },
   ];
   for (const { v, s } of units) {
-    if (n >= v) return `${(n / v).toFixed(1).replace(/\.0$/, '')}${s}`;
+    const rounded = Number((n / v).toFixed(1));
+    // Rounding can reach 1000, which belongs to the next unit.
+    if (rounded < 1000) return `${rounded}${s}`;
   }
-  return String(n);
+  return `${Number((n / 1e9).toFixed(1))}B`;
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
